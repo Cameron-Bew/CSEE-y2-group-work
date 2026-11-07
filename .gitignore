@@ -2,6 +2,9 @@
 __pycache__/
 *.py[codz]
 *$py.class
+childcare.db*
+storage_demo.db*
+*.pyc
 
 # C extensions
 *.so
