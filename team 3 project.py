@@ -1,9 +1,11 @@
 # functionality for inserting data about the child
 
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
+from storage.database import initialise_database
+from storage.sleep import save_sleep
 
 #sleep feature
-def sleep():
+def sleep(child_id, sleep_date, sleep_type):
     sleepData = []
     thisSleepData = {}
 
@@ -31,9 +33,23 @@ def sleep():
 
     thisSleepData["End time"] = end_time
 
-    if end <= start:
-        end += timedelta(days = 1)
+    start = datetime.combine(sleep_date, start.time())
+    end = datetime.combine(sleep_date, end.time())
 
+    if end == start:
+        raise ValueError("Start and end times must differ.")
+
+    if end < start:
+        end += timedelta(days=1)
+
+    sleep_id = save_sleep(
+        child_id=child_id,
+        start_datetime=start.strftime("%Y-%m-%d %H:%M"),
+        end_datetime=end.strftime("%Y-%m-%d %H:%M"),
+        sleep_type=sleep_type,
+    )
+    print(f"Saved sleep record {sleep_id}.")
+    
     duration = end - start
 
     total_seconds = duration.total_seconds()
@@ -49,4 +65,9 @@ def sleep():
 
     return sleepData
 
-print(sleep())
+if __name__ == "__main__":
+    initialise_database()
+    child_id = int(input("Existing child ID: "))
+    sleep_date = date.fromisoformat(input("Sleep start date (YYYY-MM-DD): ").strip())
+    sleep_type = input("Sleep type (nap or night): ").strip().lower()
+    print(sleep(child_id, sleep_date, sleep_type))

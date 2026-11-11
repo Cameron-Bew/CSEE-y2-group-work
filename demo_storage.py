@@ -20,17 +20,25 @@ def main():
 
     print(f"Saved child with ID: {child_id}")
 
-    sleep_id = save_sleep(
-        child_id=child_id,
-        start_datetime="2026-11-06 20:00",
-        end_datetime="2026-11-07 06:30",
-        sleep_type="night",
-        db_path=demo_path,
-    )
 
+    start_datetime = input("Sleep start (YYYY-MM-DD HH:MM): ").strip()
+    end_datetime = input("Sleep end (YYYY-MM-DD HH:MM): ").strip()
+    sleep_type = input("Sleep type (nap or night): ").strip().lower()
+
+    try:
+        sleep_id = save_sleep(
+            child_id=child_id,
+            start_datetime=start_datetime,
+            end_datetime=end_datetime,
+            sleep_type=sleep_type,
+            db_path=demo_path,
+        )
+    except ValueError as error:
+        print(f"Sleep record could not be saved: {error}")
+        return
+    
     print(f"Saved sleep with ID: {sleep_id}")
 
-    # Open a fresh connection to check the saved records.
     with closing(get_connection(demo_path)) as connection:
         children = connection.execute(
             """
