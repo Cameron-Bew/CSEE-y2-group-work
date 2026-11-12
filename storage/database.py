@@ -20,7 +20,7 @@ def get_connection(db_path=DATABASE_PATH):
 
 
 def initialise_database(db_path=DATABASE_PATH):
-    """Create the child and sleep tables if they do not already exist."""
+    """Create the storage tables if they do not already exist."""
     with closing(get_connection(db_path)) as connection:
         with connection:
             connection.execute("""
@@ -45,4 +45,24 @@ def initialise_database(db_path=DATABASE_PATH):
                 )
             """)
 
+            connection.execute("""
+                CREATE TABLE IF NOT EXISTS nappy_records (
+                    id INTEGER PRIMARY KEY,
+                    child_id INTEGER NOT NULL,
+                    changed_at TEXT NOT NULL,
+                    nappy_type TEXT NOT NULL
+                        CHECK (nappy_type IN ('wet', 'soiled', 'mixed', 'dry')),
+                    FOREIGN KEY (child_id) REFERENCES children(id)
+                )
+            """)
 
+            connection.execute("""
+                CREATE TABLE IF NOT EXISTS temperature_records (
+                    id INTEGER PRIMARY KEY,
+                    child_id INTEGER NOT NULL,
+                    measured_at TEXT NOT NULL,
+                    temperature REAL NOT NULL,
+                    unit TEXT NOT NULL CHECK (unit IN ('C', 'F')),
+                    FOREIGN KEY (child_id) REFERENCES children(id)
+                )
+            """)
