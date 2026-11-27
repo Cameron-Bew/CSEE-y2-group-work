@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Child Tracker</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!--  sign-in (fake: there is no users table yet)  -->
+<section id="welcome" class="center-screen hidden">
+  <div class="card welcome">
+    <h1>Hello, welcome to <span style="color:var(--brand)">Child Tracker</span></h1>
+    <p class="muted">Track sleep, feeding, nappies, health and growth for each of your children.</p>
+    <form id="sign-in-form">
+      <label>Your name
+        <input name="name" required autocomplete="name" placeholder="e.g. Sam">
+      </label>
+      <label>Email
+        <input name="email" type="email" placeholder="you@example.com">
+      </label>
+      <label>Password
+        <input name="password" type="password" placeholder="anything works in the demo">
+      </label>
+      <div class="form-error"></div>
+      <button type="submit">Sign in</button>
+      <button type="submit" class="secondary">Create account</button>
+    </form>
+    <p class="demo-note">Demo only: any name signs you in. Real accounts need a users table (TODO.md).</p>
+  </div>
+</section>
+
+
+<div id="app" class="hidden">
+  <header class="topbar">
+    <a class="brand" href="#home">Child<span>Tracker</span></a>
+    <nav id="tabs">
+      <a href="#home" data-tab="home">Home</a>
+      <a href="#sleep" data-tab="sleep">Sleep</a>
+      <a href="#feeding" data-tab="feeding">Feeding</a>
+      <a href="#nappies" data-tab="nappies">Nappies</a>
+      <a href="#health" data-tab="health">Health</a>
+      <a href="#growth" data-tab="growth">Growth</a>
+      <a href="#report" data-tab="report">Daily report</a>
+    </nav>
+    <div class="child-switch" id="child-switch">
+      <label for="child-select" class="small muted">Child</label>
+      <select id="child-select"></select>
+      <button type="button" class="secondary" id="open-add-child" title="Add another child">+ Add child</button>
+    </div>
+    <div class="user-box"><span id="user-name"></span><button type="button" class="link" id="sign-out">Sign out</button></div>
+  </header>
+
+  <main>
+
+    <section id="no-children" class="center-screen hidden">
+      <div>
+        <button type="button" class="add-child-big" id="big-add-child">+ ADD CHILD</button>
+        <p class="muted" style="margin-top:1rem">Add your first child to start tracking.</p>
+        <p><button type="button" class="link" id="load-demo-empty">Or load demo data</button> <span class="demo-badge">Demo</span></p>
+      </div>
+    </section>
+
+    <!-- ---------------- HOME ---------------- -->
+    <section class="tab-panel" id="tab-home" data-panel="home">
+      <div class="page-head">
+        <div>
+          <h1 id="home-child-name"></h1>
+          <div class="muted" id="home-child-meta"></div>
+        </div>
+        <div class="no-print">
+          <button type="button" class="secondary" id="load-demo">Load demo data</button>
+          <span class="demo-badge">Demo</span>
+          <button type="button" class="danger" id="delete-child">Delete child</button>
+        </div>
+      </div>
+      <div id="home-next-dose"></div>
+      <h2>Today so far</h2>
+      <div class="tiles" id="home-tiles"></div>
+    </section>
+
+    <!-- ---------------- SLEEP ---------------- -->
+    <section class="tab-panel" id="tab-sleep" data-panel="sleep">
+      <div class="page-head"><h1>Sleep</h1><div class="seg" data-period="sleep"></div></div>
+      <div class="grid grid-2">
+        <div class="card">
+          <h2>Log sleep</h2>
+          <form id="sleep-form">
+            <div class="seg" id="sleep-type-seg" style="margin-bottom:.75rem">
+              <button type="button" data-value="night" class="on">Night sleep</button>
+              <button type="button" data-value="nap">Add nap</button>
+            </div>
+            <input type="hidden" name="sleepType" value="night">
+            <div class="row">
+              <label>Date went to sleep <input type="date" name="date" required></label>
+            </div>
+            <div class="row">
+              <label>Fell asleep <input type="time" name="start" required></label>
+              <label>Woke up <input type="time" name="end" required></label>
+            </div>
+            <p class="small muted">If the wake-up time is earlier than the sleep time, it is saved as the next morning.</p>
+            <div class="form-error"></div>
+            <button type="submit">Save sleep</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Sleep patterns</h2>
+          <div class="stats" id="sleep-stats"></div>
+        </div>
+        <div class="card span-all">
+          <h2>Past 5 days</h2>
+          <div class="stats" id="sleep-past5"></div>
+        </div>
+        <div class="card">
+          <h2>Hours of sleep per day</h2>
+          <div class="chart" id="sleep-chart-hours"></div>
+        </div>
+        <div class="card">
+          <h2>Naps per day</h2>
+          <div class="chart" id="sleep-chart-naps"></div>
+        </div>
+        <div class="card span-all">
+          <h2>Recent sleep records</h2>
+          <div id="sleep-list"></div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="tab-panel" id="tab-feeding" data-panel="feeding">
+      <div class="page-head"><h1>Feeding</h1><div class="seg" data-period="feeding"></div></div>
+      <div class="demo-note">Feeding is saved to demo storage because the backend has no feeding table yet (TODO.md).</div>
+      <div class="grid grid-2">
+        <div class="card">
+          <h2>Log a feed</h2>
+          <form id="feeding-form">
+            <div class="seg" id="feed-kind-seg" style="margin-bottom:.75rem">
+              <button type="button" data-value="milk" class="on">Milk</button>
+              <button type="button" data-value="solid">Solid food</button>
+            </div>
+            <input type="hidden" name="kind" value="milk">
+            <div class="row">
+              <label>Date <input type="date" name="date" required></label>
+              <label>Time <input type="time" name="time" required></label>
+            </div>
+            <div class="row" data-kind="milk">
+              <label>Type of milk
+                <select name="milkType">
+                  <option>Formula</option><option>Breast milk</option><option>Cow milk</option><option>Other milk</option>
+                </select>
+              </label>
+              <label>Amount (ml) <input type="number" name="amountMl" min="1" max="500" step="5" placeholder="e.g. 180"></label>
+            </div>
+            <div data-kind="solid" class="hidden">
+              <div class="row">
+                <label>Meal
+                  <select name="meal">
+                    <option value="breakfast">Breakfast</option><option value="lunch">Lunch</option>
+                    <option value="dinner">Dinner</option><option value="snack">Snack</option>
+                  </select>
+                </label>
+                <label>What they ate <input name="food" list="food-suggestions" placeholder="e.g. Pasta"></label>
+              </div>
+              <label>How much of the portion did they eat?
+                <select name="portion">
+                  <option value="0">None</option><option value="0.25">Some</option><option value="0.5">Half</option>
+                  <option value="0.75">Most</option><option value="1" selected>All</option>
+                </select>
+              </label>
+              <datalist id="food-suggestions"></datalist>
+            </div>
+            <p class="small muted" id="feed-age-hint"></p>
+            <div class="form-error"></div>
+            <button type="submit">Save feed</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Feeding summary</h2>
+          <div class="stats" id="feeding-stats"></div>
+          <h3>Solids by meal</h3>
+          <div class="stats" id="feeding-meals"></div>
+        </div>
+        <div class="card">
+          <h2>Milk per day</h2>
+          <div class="chart" id="feeding-chart-milk"></div>
+        </div>
+        <div class="card">
+          <h2>Solids eaten per day (average portion)</h2>
+          <div class="chart" id="feeding-chart-solids"></div>
+        </div>
+        <div class="card">
+          <h2>Top 5 favourite foods (last 30 days)</h2>
+          <div id="feeding-top-table"></div>
+        </div>
+        <div class="card">
+          <h2>Favourite foods chart</h2>
+          <div class="chart" id="feeding-chart-top"></div>
+        </div>
+        <div class="card span-all">
+          <h2>Today's feeds</h2>
+          <div id="feeding-list"></div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="tab-panel" id="tab-nappies" data-panel="nappies">
+      <div class="page-head"><h1>Nappies</h1><div class="seg" data-period="nappies"></div></div>
+      <div class="grid grid-2">
+        <div class="card">
+          <h2>Log a nappy change</h2>
+          <form id="nappy-form">
+            <div class="row">
+              <label>Date <input type="date" name="date" required></label>
+              <label>Time <input type="time" name="time" required></label>
+            </div>
+            <label>Type
+              <select name="nappyType">
+                <option value="wet">Wet (pee)</option>
+                <option value="soiled">Soiled (poo)</option>
+                <option value="mixed">Mixed (pee + poo)</option>
+                <option value="dry">Dry</option>
+              </select>
+            </label>
+            <div class="form-error"></div>
+            <button type="submit">Save change</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Today's changes</h2>
+          <div id="nappy-today"></div>
+        </div>
+        <div class="card span-all">
+          <h2>Summary</h2>
+          <div class="stats" id="nappy-stats"></div>
+          <div id="nappy-notes"></div>
+        </div>
+        <div class="card span-all">
+          <h2>Changes per day by type</h2>
+          <div class="chart" id="nappy-chart"></div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="tab-panel" id="tab-health" data-panel="health">
+      <div class="page-head"><h1>Temperature and medication</h1><div class="seg" data-period="health"></div></div>
+      <div id="health-plans"></div>
+      <div class="grid grid-2">
+        <div class="card">
+          <h2>New temperature</h2>
+          <form id="temp-form">
+            <div class="row">
+              <label>Date <input type="date" name="date" required></label>
+              <label>Time <input type="time" name="time" required></label>
+            </div>
+            <div class="row">
+              <label>Temperature <input type="number" name="temperature" step="0.1" placeholder="e.g. 37.8" required></label>
+              <label>Unit
+                <select name="unit"><option value="C">°C</option><option value="F">°F</option></select>
+              </label>
+            </div>
+            <div class="form-error"></div>
+            <button type="submit">Save temperature</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>New medication dose</h2>
+          <div class="demo-note">Medication is saved to demo storage because the backend has no medication tables yet (TODO.md).</div>
+          <form id="dose-form">
+            <div class="row">
+              <label>Date <input type="date" name="date" required></label>
+              <label>Time <input type="time" name="time" required></label>
+            </div>
+            <div class="row">
+              <label>Medicine <input name="medicine" list="medicine-suggestions" placeholder="e.g. Paracetamol" required></label>
+              <label>For (reason) <input name="reason" list="reason-suggestions" placeholder="e.g. General fever" required></label>
+            </div>
+            <div class="row">
+              <label>Amount <input type="number" name="amount" min="0" step="0.5" placeholder="e.g. 5" required></label>
+              <label>Unit
+                <select name="unit"><option>ml</option><option>mg</option><option>tablet</option><option>drops</option></select>
+              </label>
+              <label>Part of a plan?
+                <select name="planId"><option value="">No plan</option></select>
+              </label>
+            </div>
+            <div class="form-error"></div>
+            <button type="submit">Save dose</button>
+          </form>
+        </div>
+        <div class="card span-all">
+          <details id="plan-details">
+            <summary><strong>Set up a medication plan from a prescription</strong></summary>
+            <form id="plan-form" style="margin-top:.75rem">
+              <div class="row">
+                <label>Medicine <input name="medicine" list="medicine-suggestions" placeholder="e.g. Amoxicillin" required></label>
+                <label>For (reason) <input name="reason" list="reason-suggestions" placeholder="e.g. Ear infection" required></label>
+                <label>Amount each dose <input type="number" name="amount" min="0" step="0.5" value="5" required></label>
+                <label>Unit
+                  <select name="unit"><option>ml</option><option>mg</option><option>tablet</option><option>drops</option></select>
+                </label>
+              </div>
+              <div class="row">
+                <label>First dose date <input type="date" name="date" required></label>
+                <label>First dose time <input type="time" name="time" required></label>
+                <label>Times per day <input type="number" name="timesPerDay" min="1" max="8" value="3" required></label>
+                <label>Hours apart <input type="number" name="hoursApart" min="1" max="24" value="8" required></label>
+                <label>For how many days <input type="number" name="days" min="1" max="60" value="5" required></label>
+              </div>
+              <div class="form-error"></div>
+              <button type="submit">Save plan</button>
+            </form>
+          </details>
+        </div>
+        <div class="card span-all">
+          <h2>Temperature over time</h2>
+          <div class="stats" id="temp-stats" style="margin-bottom:.75rem"></div>
+          <div class="chart" id="temp-chart"></div>
+        </div>
+        <div class="card span-all">
+          <h2>Medication given</h2>
+          <p class="small muted">"Hours since last" is the gap since the previous dose of the same medicine. Show this to your doctor or pharmacist.</p>
+          <div id="dose-list"></div>
+        </div>
+      </div>
+      <datalist id="medicine-suggestions">
+        <option>Paracetamol</option><option>Ibuprofen</option><option>Amoxicillin</option>
+        <option>Azithromycin</option><option>Cefuroxime</option>
+      </datalist>
+      <datalist id="reason-suggestions">
+        <option>General fever</option><option>Cough</option><option>Ear infection</option>
+        <option>Throat infection</option><option>Chest infection</option><option>Skin infection</option>
+      </datalist>
+    </section>
+
+    <!-- ---------------- GROWTH ---------------- -->
+    <section class="tab-panel" id="tab-growth" data-panel="growth">
+      <div class="page-head"><h1>Growth</h1></div>
+      <div class="demo-note">Growth is saved to demo storage because the backend has no growth table yet (TODO.md).</div>
+      <div class="grid grid-2">
+        <div class="card">
+          <h2>Last week's stats</h2>
+          <div class="stats" id="growth-last"></div>
+        </div>
+        <div class="card">
+          <h2>This week's measurements</h2>
+          <form id="growth-form">
+            <div class="row">
+              <label>Date <input type="date" name="date" required></label>
+              <label>Height (cm) <input type="number" name="heightCm" step="0.1" placeholder="e.g. 72.5" required></label>
+              <label>Weight (kg) <input type="number" name="weightKg" step="0.01" placeholder="e.g. 9.10" required></label>
+            </div>
+            <p class="small muted">Growth is recorded once a week.</p>
+            <div class="form-error"></div>
+            <button type="submit">Submit</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Height (cm)</h2>
+          <div class="chart" id="growth-chart-height"></div>
+        </div>
+        <div class="card">
+          <h2>Weight (kg)</h2>
+          <div class="chart" id="growth-chart-weight"></div>
+        </div>
+        <div class="card span-all">
+          <h2>All measurements</h2>
+          <div id="growth-list"></div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="tab-panel" id="tab-report" data-panel="report">
+      <div class="page-head no-print">
+        <h1>Daily report</h1>
+        <div class="row" style="display:flex;gap:.5rem;align-items:end">
+          <label style="margin:0">Day <input type="date" id="report-date"></label>
+          <button type="button" id="report-pdf">Download PDF</button>
+        </div>
+      </div>
+      <p class="demo-note">Demo: "Download PDF" opens the browser's print window. Choose "Save as PDF" there. A real PDF file needs a PHP PDF library (TODO.md).</p>
+      <div class="card report" id="report-body"></div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-backdrop hidden" id="add-child-modal">
+  <div class="modal" role="dialog" aria-labelledby="add-child-title">
+    <h2 id="add-child-title">Add a child</h2>
+    <form id="child-form">
+      <label>Name <input name="name" required placeholder="First and last name"></label>
+      <div class="row">
+        <label>Sex
+          <select name="sex"><option>Female</option><option>Male</option><option>Prefer not to say</option></select>
+        </label>
+        <label>Date of birth <input type="date" name="dateOfBirth" required></label>
+      </div>
+      <div class="row">
+        <label>Height now (cm, optional) <input type="number" name="heightCm" step="0.1"></label>
+        <label>Weight now (kg, optional) <input type="number" name="weightKg" step="0.01"></label>
+      </div>
+      <div class="form-error"></div>
+      <div class="actions">
+        <button type="button" class="secondary" data-close>Cancel</button>
+        <button type="submit">Add child</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="another-child-modal">
+  <div class="modal">
+    <h2>Child added</h2>
+    <p>Would you like to add another child?</p>
+    <div class="actions">
+      <button type="button" class="secondary" data-close>Not now</button>
+      <button type="button" id="add-another-yes">Add another child</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="hidden" style="position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);background:#1f2430;color:#fff;padding:.6rem 1rem;border-radius:10px;z-index:30"></div>
+
+
+<script src="js/validation.js"></script>
+<script src="js/temp_needtodo_thing_store.js"></script>
+<script src="js/api.js"></script>
+<script src="js/analysis.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/temp_needtodo_thing_demo_data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
