@@ -77,3 +77,32 @@ def initialise_database(db_path=DATABASE_PATH):
                     FOREIGN KEY (child_id) REFERENCES children(id)
                 )
             """)
+
+            connection.execute("""
+                CREATE TABLE IF NOT EXISTS feeding_records (
+                id INTEGER PRIMARY KEY,
+                child_id INTEGER NOT NULL REFERENCES children(id),
+                fed_at TEXT NOT NULL,
+                milk_type TEXT,
+                volume_ml REAL,
+                food_name TEXT,
+                portion_eaten REAL,
+
+                CHECK (
+                    (
+                        milk_type IS NOT NULL
+                        AND milk_type IN ('Cow Milk', 'breast_milk', 'formula')
+                        AND volume_ml IS NOT NULL AND volume_ml > 0
+                        AND food_name IS NULL AND portion_eaten IS NULL
+                    )
+                    OR
+                    (
+                        milk_type IS NULL AND volume_ml IS NULL
+                        AND food_name IS NOT NULL
+                        AND length(trim(food_name)) > 0
+                        AND portion_eaten IS NOT NULL
+                        AND portion_eaten IN (0, 0.25, 0.5, 0.75, 1)
+                    )
+                )
+                )
+         """      )
