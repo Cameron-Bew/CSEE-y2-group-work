@@ -66,3 +66,14 @@ def initialise_database(db_path=DATABASE_PATH):
                     FOREIGN KEY (child_id) REFERENCES children(id)
                 )
             """)
+
+            connection.execute("""
+                CREATE TABLE IF NOT EXISTS growth_records (
+                    id INTEGER PRIMARY KEY,
+                    child_id INTEGER NOT NULL,
+                    measured_on TEXT NOT NULL,
+                    height_cm REAL NOT NULL CHECK (height_cm > 0),
+                    weight_kg REAL NOT NULL CHECK (weight_kg > 0),
+                    FOREIGN KEY (child_id) REFERENCES children(id)
+                )
+            """)

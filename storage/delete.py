@@ -34,6 +34,7 @@ def delete():
 
 
         connection.execute("DELETE FROM sleep_records WHERE child_id = ?", (id_input,))
+        connection.execute("DELETE FROM growth_records WHERE child_id = ?", (id_input,))
         connection.execute("DELETE FROM children WHERE id = ?", (id_input,))
         connection.commit()
         print("ID:", {id_input}, "successfully deleted!")
